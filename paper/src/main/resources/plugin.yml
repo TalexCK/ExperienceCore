@@ -1,0 +1,19 @@
+name: ExperienceCore
+version: ${project.version}
+main: com.experiencecore.paper.ExperienceCorePaperPlugin
+api-version: '1.21'
+author: Codex
+description: 统一的 Paper 经验服务插件
+softdepend:
+  - PlaceholderAPI
+commands:
+  ec:
+    description: 查询、记录经验（开发模式下可重置所有玩家经验）
+    usage: /<command> [log <页码>]
+permissions:
+  experiencecore.command:
+    description: 允许查询自己的经验与日志
+    default: true
+  experiencecore.command.reset:
+    description: 允许使用开发模式重置经验命令（仅 dev.enabled=true 时生效）
+    default: op

@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Set version
+        run: mvn versions:set -DnewVersion=${{ inputs.version }} -DgenerateBackupPoms=false -q
+
+      - name: Build
+        run: mvn package -DskipTests -q
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          cp api/target/experiencecore-api.jar              dist/experiencecore-api-${{ inputs.version }}.jar
+          cp paper/target/experiencecore-paper-${{ inputs.version }}.jar   dist/
+          cp velocity/target/experiencecore-velocity-${{ inputs.version }}.jar dist/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: ExperienceCore v${{ inputs.version }}
+          generate_release_notes: true
+          files: dist/*
